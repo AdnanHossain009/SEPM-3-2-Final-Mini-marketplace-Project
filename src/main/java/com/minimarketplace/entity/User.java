@@ -67,11 +67,23 @@ public class User {
 
     // Helper methods for managing roles
     public void addRole(Role role) {
+        if (this.roles == null) {
+            this.roles = new HashSet<>();
+        }
+        if (role.getUsers() == null) {
+            role.setUsers(new HashSet<>());
+        }
         this.roles.add(role);
         role.getUsers().add(this);
     }
 
     public void removeRole(Role role) {
+        if (this.roles == null) {
+            this.roles = new HashSet<>();
+        }
+        if (role.getUsers() == null) {
+            role.setUsers(new HashSet<>());
+        }
         this.roles.remove(role);
         role.getUsers().remove(this);
     }

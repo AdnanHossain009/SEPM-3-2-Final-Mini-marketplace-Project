@@ -423,9 +423,13 @@ cd mini-marketplace
 
 ```bash
 # Build and start all services
-docker compose up --build
+docker compose up -d --build
 
-# Application will be available at http://localhost:8080
+# Confirm services are healthy
+docker compose ps
+
+# Open in browser manually
+http://localhost:8080
 ```
 
 ### Option 2: Using Maven

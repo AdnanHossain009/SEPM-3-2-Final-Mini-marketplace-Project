@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer Dashboard - Mini Marketplace</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="/">Mini Marketplace</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/products">Products</a>
+            <a class="nav-link active" href="/buyer/dashboard">Buyer Dashboard</a>
+            <a class="nav-link" href="/logout">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+    <div class="mb-4">
+        <h1 class="mb-1">Buyer Dashboard</h1>
+        <p class="text-muted mb-0">Welcome back, <span th:text="${user.fullName}">Buyer</span>. Browse products and review your order activity.</p>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Account</p>
+                    <h5 class="mb-0" th:text="${user.email}">buyer@email.com</h5>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Orders Placed</p>
+                    <h2 class="mb-0" th:text="${orders.size()}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Available Products</p>
+                    <h2 class="mb-0" th:text="${products.size()}">0</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0">Recent Orders</h4>
+                        <a href="/products" class="btn btn-sm btn-outline-primary">Shop More</a>
+                    </div>
+                    <div class="table-responsive" th:if="${!orders.isEmpty()}">
+                        <table class="table align-middle">
+                            <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Status</th>
+                                <th>Total</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="order : ${orders}">
+                                <td th:text="${order.id}">1</td>
+                                <td><span class="badge text-bg-secondary" th:text="${order.status}">PENDING</span></td>
+                                <td th:text="'$' + ${order.totalAmount}">$0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-muted mb-0" th:if="${orders.isEmpty()}">You have not placed any orders yet.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <h4 class="mb-3">Featured Products</h4>
+                    <div class="list-group list-group-flush" th:if="${!products.isEmpty()}">
+                        <a th:each="product : ${products}" th:href="@{/products/{id}(id=${product.id})}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <span th:text="${product.name}">Product</span>
+                            <span class="text-primary" th:text="'$' + ${product.price}">$0</span>
+                        </a>
+                    </div>
+                    <p class="text-muted mb-0" th:if="${products.isEmpty()}">No products available right now.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
