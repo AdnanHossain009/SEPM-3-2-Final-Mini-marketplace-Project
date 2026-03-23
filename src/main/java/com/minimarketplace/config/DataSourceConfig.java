@@ -1,6 +1,7 @@
 package com.minimarketplace.config;
 
 import com.zaxxer.hikari.HikariDataSource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.context.annotation.Bean;
@@ -14,6 +15,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 
 @Configuration
+@Slf4j
 public class DataSourceConfig {
 
     @Bean
@@ -21,13 +23,12 @@ public class DataSourceConfig {
     @ConfigurationProperties("spring.datasource.hikari")
     public DataSource dataSource(Environment environment) {
         String url = firstNonBlank(
-                environment.getProperty("spring.datasource.url"),
                 environment.getProperty("SPRING_DATASOURCE_URL"),
                 environment.getProperty("JDBC_DATABASE_URL")
         );
+        String urlSource = StringUtils.hasText(url) ? "SPRING_DATASOURCE_URL/JDBC_DATABASE_URL" : null;
 
         String username = firstNonBlank(
-                environment.getProperty("spring.datasource.username"),
                 environment.getProperty("SPRING_DATASOURCE_USERNAME"),
                 environment.getProperty("JDBC_DATABASE_USERNAME"),
                 environment.getProperty("PGUSER"),
@@ -35,7 +36,6 @@ public class DataSourceConfig {
         );
 
         String password = firstNonBlank(
-                environment.getProperty("spring.datasource.password"),
                 environment.getProperty("SPRING_DATASOURCE_PASSWORD"),
                 environment.getProperty("JDBC_DATABASE_PASSWORD"),
                 environment.getProperty("PGPASSWORD"),
@@ -46,6 +46,7 @@ public class DataSourceConfig {
             DatabaseUrlParts parts = parseDatabaseUrl(environment.getProperty("DATABASE_URL"));
             if (parts != null) {
                 url = parts.jdbcUrl();
+                urlSource = "DATABASE_URL";
                 if (!StringUtils.hasText(username)) {
                     username = parts.username();
                 }
@@ -61,6 +62,15 @@ public class DataSourceConfig {
             String database = firstNonBlank(environment.getProperty("PGDATABASE"), environment.getProperty("DB_NAME"), "minimarketplace");
             String sslMode = firstNonBlank(environment.getProperty("DB_SSL_MODE"), "prefer");
             url = "jdbc:postgresql://" + host + ":" + port + "/" + database + "?sslmode=" + sslMode;
+            urlSource = "PG*/DB* variables (with defaults)";
+        }
+
+        if (!StringUtils.hasText(username)) {
+            username = environment.getProperty("spring.datasource.username");
+        }
+
+        if (!StringUtils.hasText(password)) {
+            password = environment.getProperty("spring.datasource.password");
         }
 
         HikariDataSource dataSource = DataSourceBuilder.create()
@@ -68,6 +78,12 @@ public class DataSourceConfig {
                 .build();
 
         dataSource.setJdbcUrl(url);
+
+        if (url.contains("localhost:5432")) {
+            log.warn("Datasource resolved to localhost:5432 (source: {}). Set Render Postgres env vars (PGHOST/PGPORT/PGDATABASE/PGUSER/PGPASSWORD) or SPRING_DATASOURCE_URL.", urlSource);
+        } else {
+            log.info("Datasource URL resolved from {}.", urlSource);
+        }
 
         if (StringUtils.hasText(username)) {
             dataSource.setUsername(username);
