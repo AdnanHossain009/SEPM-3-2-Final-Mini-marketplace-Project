@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - Mini Marketplace</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="/">Mini Marketplace</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/products">Products</a>
+            <a class="nav-link" href="/dashboard" sec:authorize="isAuthenticated()">Dashboard</a>
+            <a class="nav-link" href="/login" sec:authorize="!isAuthenticated()">Login</a>
+            <a class="nav-link" href="/logout" sec:authorize="isAuthenticated()">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4 p-lg-5">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                        <div>
+                            <p class="text-uppercase text-muted small mb-1" th:text="${product.categoryName != null ? product.categoryName : 'Marketplace Item'}">Category</p>
+                            <h1 class="mb-2" th:text="${product.name}">Product Name</h1>
+                            <p class="text-muted mb-0" th:text="'Sold by ' + ${product.sellerName}">Seller</p>
+                        </div>
+                        <div class="text-end">
+                            <div class="h2 text-primary mb-1" th:text="'$' + ${product.price}">$99.99</div>
+                            <span class="badge text-bg-success" th:if="${product.active}">Available</span>
+                            <span class="badge text-bg-secondary" th:unless="${product.active}">Inactive</span>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <p class="lead" th:text="${product.description}">Product description</p>
+                    <p class="mb-4"><strong>Stock Quantity:</strong> <span th:text="${product.stockQuantity}">0</span></p>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="/products" class="btn btn-outline-primary">Back to Products</a>
+                        <a href="/login" class="btn btn-primary" sec:authorize="!isAuthenticated()">Login to Continue</a>
+                        <a href="/buyer/dashboard" class="btn btn-primary" sec:authorize="hasRole('BUYER')">Go to Buyer Dashboard</a>
+                        <a href="/seller/dashboard" class="btn btn-primary" sec:authorize="hasRole('SELLER')">Go to Seller Dashboard</a>
+                        <a href="/admin/dashboard" class="btn btn-dark" sec:authorize="hasRole('ADMIN')">Go to Admin Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
