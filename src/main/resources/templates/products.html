@@ -47,7 +47,10 @@
                         <p class="h4 text-primary mb-1" th:text="'$' + ${product.price}">$99.99</p>
                         <p class="text-muted mb-3" th:text="'Seller: ' + ${product.sellerName}">Seller</p>
                         <p class="text-muted mb-3" th:text="'Stock: ' + ${product.stockQuantity}">Stock</p>
-                        <a th:href="@{/products/{id}(id=${product.id})}" class="btn btn-primary w-100">View Details</a>
+                        <div class="d-grid gap-2">
+                            <a th:href="@{/products/{id}(id=${product.id})}" class="btn btn-primary">View Details</a>
+                            <a th:href="@{/products/{id}(id=${product.id})}" class="btn btn-outline-primary" sec:authorize="hasRole('BUYER')">Buy</a>
+                        </div>
                     </div>
                 </div>
             </div>

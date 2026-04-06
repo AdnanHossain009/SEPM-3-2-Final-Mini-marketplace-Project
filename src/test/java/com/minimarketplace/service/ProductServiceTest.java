@@ -37,6 +37,10 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class ProductServiceTest {
 
+    static {
+        System.setProperty("net.bytebuddy.experimental", "true");
+    }
+
     @Mock
     private ProductRepository productRepository;
 

@@ -43,6 +43,22 @@
                     <p class="lead" th:text="${product.description}">Product description</p>
                     <p class="mb-4"><strong>Stock Quantity:</strong> <span th:text="${product.stockQuantity}">0</span></p>
 
+                    <div class="mb-4" sec:authorize="hasRole('BUYER')">
+                        <h4 class="mb-3">Buy This Product</h4>
+                        <div id="orderSuccess" class="alert alert-success d-none" role="alert"></div>
+                        <div id="orderError" class="alert alert-danger d-none" role="alert"></div>
+                        <form id="placeOrderForm" class="row g-3">
+                            <input type="hidden" id="orderProductId" th:value="${product.id}">
+                            <div class="col-md-4">
+                                <label for="orderQuantity" class="form-label">Quantity</label>
+                                <input type="number" class="form-control" id="orderQuantity" min="1" th:attr="max=${product.stockQuantity}" value="1" required>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">Buy Now</button>
+                            </div>
+                        </form>
+                    </div>
+
                     <div class="d-flex flex-wrap gap-2">
                         <a href="/products" class="btn btn-outline-primary">Back to Products</a>
                         <a href="/login" class="btn btn-primary" sec:authorize="!isAuthenticated()">Login to Continue</a>
@@ -57,5 +73,57 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const placeOrderForm = document.getElementById('placeOrderForm');
+    const orderSuccess = document.getElementById('orderSuccess');
+    const orderError = document.getElementById('orderError');
+
+    if (placeOrderForm) {
+        placeOrderForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            orderSuccess.classList.add('d-none');
+            orderError.classList.add('d-none');
+
+            const productId = parseInt(document.getElementById('orderProductId').value, 10);
+            const quantity = parseInt(document.getElementById('orderQuantity').value, 10);
+
+            const payload = {
+                items: [
+                    { productId, quantity }
+                ]
+            };
+
+            try {
+                const response = await fetch('/api/v1/orders', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json().catch(() => null);
+                if (!response.ok) {
+                    const message = data && data.message
+                        ? data.message
+                        : `Unable to place order (HTTP ${response.status}). Please try again.`;
+                    orderError.textContent = message;
+                    orderError.classList.remove('d-none');
+                    return;
+                }
+
+                orderSuccess.textContent = 'Order placed successfully. Redirecting to your dashboard...';
+                orderSuccess.classList.remove('d-none');
+                setTimeout(() => {
+                    window.location.href = '/buyer/dashboard';
+                }, 900);
+            } catch (error) {
+                orderError.textContent = 'Unable to place order right now. Please try again.';
+                orderError.classList.remove('d-none');
+            }
+        });
+    }
+</script>
 </body>
 </html>
