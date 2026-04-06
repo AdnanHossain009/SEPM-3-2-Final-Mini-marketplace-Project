@@ -34,6 +34,10 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
 
+    static {
+        System.setProperty("net.bytebuddy.experimental", "true");
+    }
+
     @Mock
     private UserRepository userRepository;
 

@@ -3,7 +3,9 @@ package com.minimarketplace.controller.web;
 import com.minimarketplace.dto.response.OrderResponse;
 import com.minimarketplace.dto.response.ProductResponse;
 import com.minimarketplace.dto.response.UserResponse;
+import com.minimarketplace.entity.Category;
 import com.minimarketplace.security.CustomUserDetails;
+import com.minimarketplace.service.CategoryService;
 import com.minimarketplace.service.OrderService;
 import com.minimarketplace.service.ProductService;
 import com.minimarketplace.service.UserService;
@@ -27,6 +29,7 @@ import java.util.List;
 public class MarketplaceWebController {
 
     private final ProductService productService;
+    private final CategoryService categoryService;
     private final OrderService orderService;
     private final UserService userService;
 
@@ -78,10 +81,12 @@ public class MarketplaceWebController {
     public String sellerDashboard(@AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
         List<ProductResponse> products = productService.getProductsBySeller(userDetails.getId());
         List<OrderResponse> orders = orderService.getOrdersBySeller(userDetails.getId());
+        List<Category> categories = categoryService.getAllCategories();
 
         model.addAttribute("user", userDetails);
         model.addAttribute("products", products);
         model.addAttribute("orders", orders);
+        model.addAttribute("categories", categories);
         return "seller-dashboard";
     }
 

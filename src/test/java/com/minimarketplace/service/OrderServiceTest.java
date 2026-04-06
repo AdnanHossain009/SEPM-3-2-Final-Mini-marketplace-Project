@@ -40,6 +40,10 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
 
+        static {
+                System.setProperty("net.bytebuddy.experimental", "true");
+        }
+
     @Mock
     private CustomerOrderRepository orderRepository;
 
